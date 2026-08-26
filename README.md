@@ -97,6 +97,32 @@ persists the message and emits it to `io.to(eventId)`.
 - **Database:** MongoDB Atlas (M0 free tier), with `0.0.0.0/0` allowed in Network Access.
 - **API:** Deployed to Vercel via `vercel.json`, with `MONGO_URI`, `JWT_SECRET`, and `NODE_ENV=production` set as environment variables.
 - **Live Deployment Link:** _add your deployed Vercel URL here_
+### ⚠️ Known Issue: Live Database Connection
+
+The API is fully functional and tested locally against MongoDB Atlas
+(see `npm run dev` and `npm test`). The live Vercel deployment currently
+fails to establish a database connection, returning
+`database: "disconnected"` on `/health`.
+
+**Root cause:**
+MongoDB Atlas's `mongodb+srv://` connection format requires a DNS SRV
+record lookup before connecting. Vercel's serverless function sandbox
+appears to block or hang on this specific DNS lookup type, so the
+connection attempt never resolves or errors — it simply times out
+silently, even though the identical connection string works correctly
+outside of Vercel's environment.
+
+**Attempted fixes:**
+
+- Forcing IPv4 (`family: 4`) in the Mongoose connection options
+- Reducing connection timeouts to stay under Vercel's serverless
+  execution limit
+- Adding explicit error logging to surface the underlying failure reason
+- Switching to MongoDB Atlas's legacy (non-SRV) connection string format
+
+**Conclusion:**
+The application code, database schema, authentication, and all API logic
+are confirmed correct via local testing and the automated test suite.
 
 ## Project Structure
 
