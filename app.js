@@ -38,13 +38,15 @@ app.use('/api/announcements', announcementRoutes);
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 // Health check
+// Health check
 app.get('/health', (req, res) => {
+  const connected = mongoose.connection.readyState === 1;
   res.status(200).json({
     status: 'ok',
     environment: process.env.NODE_ENV,
     uptime: process.uptime(),
-    database:
-      mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
+    database: connected ? 'connected' : 'disconnected',
+    ...(connected ? {} : { dbError: connectDB.getLastError() }),
   });
 });
 

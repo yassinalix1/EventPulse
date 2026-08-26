@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 
 let connectionPromise = null;
+let lastError = null;
 
 function connectDB() {
   if (mongoose.connection.readyState === 1) {
@@ -15,16 +16,20 @@ function connectDB() {
       })
       .then((conn) => {
         console.log('MongoDB connected');
+        lastError = null;
         return conn;
       })
       .catch((err) => {
         console.error('MongoDB connection error:', err.message);
-        connectionPromise = null; // allow a retry on the next call
+        lastError = err.message;
+        connectionPromise = null;
         throw err;
       });
   }
 
   return connectionPromise;
 }
+
+connectDB.getLastError = () => lastError;
 
 module.exports = connectDB;
