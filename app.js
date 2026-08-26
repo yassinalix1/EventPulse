@@ -8,7 +8,7 @@ const mongoSanitize = require('express-mongo-sanitize');
 const swaggerUi = require('swagger-ui-express');
 
 const connectDB = require('./config/db');
-require('./models'); // registers every Mongoose schema before any route runs
+require('./models'); 
 const swaggerSpec = require('./config/swagger');
 const errorHandler = require('./middleware/errorHandler');
 const initSocket = require('./socket/index');
@@ -22,7 +22,6 @@ const app = express();
 const httpServer = http.createServer(app);
 const io = initSocket(httpServer);
 
-// Make the io instance available to controllers via req.app.get('io')
 app.set('io', io);
 
 app.use(morgan('dev'));
@@ -57,8 +56,12 @@ app.use((req, res) => {
 // Central error handler — must be last
 app.use(errorHandler);
 
-async function start() {
-  await connectDB();
+
+connectDB().catch(() => {
+
+});
+
+function start() {
   const PORT = process.env.PORT || 3000;
   httpServer.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
